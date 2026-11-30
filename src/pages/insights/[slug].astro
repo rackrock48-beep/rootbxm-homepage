@@ -37,7 +37,7 @@ const dot = (d: string) => d.replaceAll('-', '.');
         <p class="t-body font-semibold tracking-[0.3em] text-primary">COLUMN</p>
         <h1 class="mt-6 font-serif t-headline leading-snug font-bold">{c.title}</h1>
         <p class="mt-6 t-body text-foreground-subtle">
-          <span>{columnLabel(c.slug)}</span><span aria-hidden="true" class="mx-3">·</span><span>{c.author}</span>
+          <span>{columnLabel(c.slug)}</span><span aria-hidden="true" class="mx-3">·</span><time datetime={c.date} class="tabular-nums">{dot(c.date)}</time><span aria-hidden="true" class="mx-3">·</span><span>{c.author}</span>
         </p>
       </header>
 

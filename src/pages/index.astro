@@ -45,6 +45,7 @@ import Compare from '../components/Compare.astro';
 import Conditions from '../components/Conditions.astro';
 import ServiceFlow from '../components/ServiceFlow.astro';
 import Insights from '../components/Insights.astro';
+import diagnosisBg from '../assets/diagnosis-bg.webp';
 import { columns } from '../insights';
 import { columnSchema } from '../seo';
 import { hero, results, leaders, people, campaignsCopy, services, voice } from '../content';
@@ -211,9 +212,13 @@ const schema = columns.map((c) => columnSchema(c, Astro.site!));
       </section>
       <!-- 성향 테스트: 원장님 고민 섹션의 마지막(고민 읽기 → 칼럼 → 내 성향 확인 → 제안 받기). 문항·타입은 src/diagnosis.ts -->
       <Fragment slot="after">
-        <div id="diagnosis" class="mt-16 scroll-mt-28 rounded-3xl border border-primary bg-background px-6 py-12 text-center md:mt-24 md:px-12 md:py-14">
+        <div id="diagnosis" class="relative isolate mt-16 scroll-mt-28 overflow-clip rounded-3xl border border-primary bg-background px-6 py-12 text-center md:mt-24 md:px-12 md:py-14">
+          <!-- 배경: 데이터 분석 화면 사진을 어둡게 깔고 그 위에 글을 올린다 -->
+          <Image src={diagnosisBg} alt="" aria-hidden="true" widths={[800, 1280]} sizes="(min-width: 768px) 960px, 100vw" class="absolute inset-0 -z-10 size-full object-cover" />
+          <div aria-hidden="true" class="absolute inset-0 -z-10 bg-black/75" />
           <p class="mb-4 inline-flex rounded-lg bg-primary px-3 py-1 t-body font-bold text-primary-foreground">원장님 성향 테스트</p>
           <h2 class="t-headline leading-snug font-extrabold">원장님 <span class="text-primary-bright">성향</span>에 따라<br class="md:hidden" /> 브랜드 방향이 바뀝니다.<br />지금 테스트해 보세요</h2>
+          <p class="mx-auto mt-5 max-w-[56rem] t-mid leading-relaxed text-foreground-muted">16가지 타입 중 내 성향에 따른<br />우리 병원의 브랜드 방향을 알 수 있습니다.</p>
           <a href={url('/diagnosis/')} class="mt-8 inline-flex min-h-13 items-center gap-2 rounded-full border-2 border-primary px-7 py-3 t-mid font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground">
             성향 테스트하기 <span aria-hidden="true">→</span>
           </a>

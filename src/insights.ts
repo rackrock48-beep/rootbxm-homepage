@@ -9,6 +9,7 @@ export type Column = {
   date: string; // 2026-11-24 형식
   author: string;
   body: string[];
+  featured?: boolean; // true면 '핵심글'로 제목·요약과 함께 위에 고정된다(모든 글은 아래 제목 목록에도 나온다)
 };
 
 export type Video = {
@@ -21,6 +22,7 @@ export type Video = {
 export const columns: Column[] = [
   {
     slug: 'branding-starts-with-director',
+    featured: true,
     title: '난 누구인가? 나의 성향에 따라 브랜딩은 달라집니다',
     summary: "로고와 인테리어를 바꿔도 여전히 '그냥 병원'처럼 느껴진다면, 출발점이 달랐기 때문입니다. 원장님을 알고, 병원을 알고, 환자를 아는 순서로 병원 브랜딩이 원장님마다 달라야 하는 이유를 이야기합니다.",
     date: '2026-11-21',
@@ -65,6 +67,7 @@ export const columns: Column[] = [
   },
   {
     slug: 'cheap-vs-premium-marketing',
+    featured: true,
     title: '원장님은 지금 싸구려 마케팅을 하시나요? 고급 마케팅을 하시나요?',
     summary: '식당·인테리어 업체를 상위 노출시켰다고 자랑하며 노출만 강조하는 대행사라면 한 번 더 따져 보셔야 합니다. 식당에서 통하던 노출 방식은 신뢰로 선택받는 병원에서는 통하지 않기 때문입니다. 대행사를 고를 때 어떤 분야에서 마케팅을 해 왔는지부터 물어봐야 하는 이유를 온라인 마케팅의 역사에서부터 찾았습니다.',
     date: '2026-10-09',
@@ -110,6 +113,7 @@ export const columns: Column[] = [
   },
   {
     slug: 'essence-of-marketing',
+    featured: true,
     title: '마케팅은 뭐고? 브랜딩은 뭐야?',
     summary: '조회수는 오르는데 매출은 그대로인 이유. 마케팅의 핵심인 브랜딩(내용)과 퍼널(구조)을 인지·흥미·고려·결정 4단계로 쉽게 풀었습니다.',
     date: '2026-09-18',
@@ -150,6 +154,7 @@ export const columns: Column[] = [
   },
   {
     slug: 'brand-blog-without-brand',
+    featured: true,
     title: "브랜드 블로그인데 '브랜드'가 빠졌다?",
     summary: '조회수는 올랐는데 예약은 그대로인 이유. 노출을 매출로 바꾸는 핵심 레시피, 브랜딩이 환자의 마음을 움직이는 3가지 심리 기제를 정리했습니다.',
     date: '2026-08-07',
@@ -187,6 +192,7 @@ export const columns: Column[] = [
   },
   {
     slug: 'what-agencies-dont-tell',
+    featured: true,
     title: '원장님에게 마케팅 대행사가 절대 먼저 말해주지 않는 것들',
     summary: '광고비를 올려도 환자가 늘지 않는 이유, 숫자 리포트가 가리는 것, 그리고 원장님만 할 수 있는 단 한 가지. 20년 넘게 광고 대행을 해 온 업계 사람이 먼저 꺼내는 불편한 이야기입니다.',
     date: '2026-07-12',

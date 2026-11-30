@@ -2,20 +2,21 @@
 // 인사이트 섹션(첫 페이지, 문의 바로 위). 대표 칼럼과 영상 썸네일. 글·영상은 src/insights.ts에서 추가한다.
 // 칼럼은 제목을 누르면 그 자리에서 전문이 펼쳐진다(자바스크립트 없이 <details>). 글마다 검색용 개별 주소(/insights/주소이름/)도 있다.
 // 영상은 썸네일을 누르면 유튜브에서 열린다.
-import { shownColumns as columns, shownVideos as videos, columnLabel } from '../insights';
+import { shownColumns as columns, shownVideos as videos } from '../insights';
 import ColumnBody from './ColumnBody.astro';
 import { url } from '../site';
 
 const dot = (d: string) => d.replaceAll('-', '.');
-// 칼럼은 최근 10편까지만 보인다. 그중 최근 5편은 제목·요약을 보여 주고, 그보다 오래된 글은 제목만 한 줄로 보인다(누르면 전문이 펼쳐지는 건 같다)
-const list = columns.slice(-10);
-const brief = (i: number) => i < list.length - 5;
+// 칼럼: 위에는 핵심글(insights.ts에서 featured: true, 제목·요약·전문 펼치기), 아래에는 모든 글의 제목 목록(최신 글이 맨 위, 최근 10편, 핵심글도 포함)
+const featured = columns.filter((c) => c.featured);
+const titles = [...columns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
 ---
 
 <div class="mx-auto max-w-[96rem]">
   <header class="text-center">
     <p class="t-body font-semibold tracking-[0.2em] text-primary">원장님 고민</p>
     <h2 class="mt-6 t-headline leading-snug font-extrabold">병원의 성장을 함께 생각합니다</h2>
+    <p class="mt-5 t-body font-semibold tracking-[0.3em] text-foreground-muted">INTERVIEW <span aria-hidden="true" class="mx-2 text-primary">·</span> COLUMN <span aria-hidden="true" class="mx-2 text-primary">·</span> TEST</p>
   </header>
 
   <!-- 인터뷰: 첫 페이지에서 넘겨주는 원장님 고민 1~30위 상자(index.astro). 인사이트는 인터뷰에서 시작한다 -->
@@ -27,18 +28,15 @@ const brief = (i: number) => i < list.length - 5;
     {
       columns.length ? (
         <ul class="mt-5 border-t border-border-accent">
-          {list.map((c, i) => (
+          {featured.map((c) => (
             <li class="border-b border-border-accent">
               <details class="group/col">
-                <summary class:list={['grid cursor-pointer list-none gap-3 md:grid-cols-[12rem_1fr] md:gap-10 [&::-webkit-details-marker]:hidden', brief(i) ? 'py-5 md:py-6' : 'py-8 md:py-10']}>
-                  <span class:list={['block', !brief(i) && 'md:pt-2']}>
-                    <span class="block t-body font-semibold text-primary-bright">{columnLabel(c.slug)}</span>
-                    <time datetime={c.date} class="mt-1 block t-body tabular-nums text-foreground-subtle">{dot(c.date)}</time>
-                  </span>
+                <summary class="grid cursor-pointer list-none gap-3 py-8 md:grid-cols-[12rem_1fr] md:gap-10 md:py-10 [&::-webkit-details-marker]:hidden">
+                  <time datetime={c.date} class="t-body tabular-nums text-foreground-subtle md:pt-2">{dot(c.date)}</time>
                   <span class="block">
-                    <span class:list={['block font-serif leading-snug font-bold transition-colors hover:text-primary-bright', brief(i) ? 't-mid' : 't-head']}>{c.title}</span>
-                    {!brief(i) && <span class="mt-3 block max-w-[60rem] line-clamp-2 t-body leading-relaxed text-foreground-muted">{c.summary}</span>}
-                    <span class:list={['inline-flex items-center gap-2 t-body font-semibold text-primary-bright', brief(i) ? 'mt-2' : 'mt-5']}>
+                    <span class="block font-serif t-head leading-snug font-bold transition-colors hover:text-primary-bright">{c.title}</span>
+                    <span class="mt-3 block max-w-[60rem] line-clamp-2 t-body leading-relaxed text-foreground-muted">{c.summary}</span>
+                    <span class="mt-5 inline-flex items-center gap-2 t-body font-semibold text-primary-bright">
                       <span class="group-open/col:hidden">전문 읽기</span>
                       <span class="hidden group-open/col:inline">접기</span>
                       <span aria-hidden="true" class="transition-transform group-open/col:rotate-180">↓</span>
@@ -60,6 +58,22 @@ const brief = (i: number) => i < list.length - 5;
         <p class="mt-5 border-y border-border-accent py-14 text-center t-body text-foreground-subtle">첫 칼럼을 준비하고 있습니다.</p>
       )
     }
+
+    <!-- 전체 칼럼 제목 목록: 최신 글이 맨 위. 누르면 그 글의 개별 페이지로 간다 -->
+    {titles.length > 0 && (
+      <div class="mt-12 md:mt-16">
+        <h4 class="t-body font-semibold tracking-[0.2em] text-foreground-muted">전체 칼럼</h4>
+        <ul class="mt-4 border-t border-border-accent">
+          {titles.map((c) => (
+            <li class="border-b border-border-accent">
+              <a href={url(`/insights/${c.slug}/`)} class="group block py-4">
+                <span class="t-mid font-semibold leading-snug transition-colors group-hover:text-primary-bright">{c.title} <span aria-hidden="true" class="ml-1 text-foreground-subtle transition-transform group-hover:text-primary-bright">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 
   <!-- 영상: 썸네일을 누르면 유튜브에서 열린다. 평소엔 반쯤 흑백, 마우스를 올리면 색이 돌아온다. 영상이 없으면 이 부분은 숨긴다 -->

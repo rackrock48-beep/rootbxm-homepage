@@ -66,8 +66,8 @@ const titles = [...columns].sort((a, b) => b.date.localeCompare(a.date)).slice(0
         <ul class="mt-4 border-t border-border-accent">
           {titles.map((c) => (
             <li class="border-b border-border-accent">
-              <a href={url(`/insights/${c.slug}/`)} class="group block py-4">
-                <span class="t-mid font-semibold leading-snug transition-colors group-hover:text-primary-bright">{c.title} <span aria-hidden="true" class="ml-1 text-foreground-subtle transition-transform group-hover:text-primary-bright">→</span></span>
+              <a href={url(`/insights/${c.slug}/`)} class="group block py-3">
+                <span class="t-body leading-snug text-foreground-muted transition-colors group-hover:text-primary-bright">{c.title} <span aria-hidden="true" class="ml-1 text-foreground-subtle transition-transform group-hover:text-primary-bright">→</span></span>
               </a>
             </li>
           ))}

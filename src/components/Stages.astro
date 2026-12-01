@@ -1,5 +1,5 @@
 ---
-// "병원 연차별 4단계" 카드. 카드 맨 위 그림(씨앗·줄기·나무·숲) → 단계 이름 → 연차 → 한마디 → 설명 → 라벨 → 할 일 목록.
+// "병원 성장 4단계" 카드. 카드 맨 위 그림(씨앗·줄기·나무·숲) → 단계 이름 → 단계 번호 → 한마디 → 설명 → 라벨 → 할 일 목록.
 // 글은 src/content.ts의 stages에서 바꾼다. 그림은 아래 arts에 선·면 그림(SVG)으로 들어 있는 임시 그림이다.
 // 실제 사진·일러스트가 생기면 arts 대신 <Image />로 바꿔 넣으면 된다.
 import { stages } from '../content';
@@ -55,7 +55,7 @@ const tones = ['bg-primary/10', 'bg-primary/20', 'bg-primary/35', 'bg-primary'];
   {
     items.map(({ art, badge, name, period, headline, lead, tag, points, highlight }, i) => (
       <li class="flex flex-col">
-        <!-- 연차: 카드 바로 위, 카드 밖에 -->
+        <!-- 단계 번호: 카드 바로 위, 카드 밖에 -->
         <p class="mb-3 text-center t-head font-extrabold text-white">{period}</p>
         <div class:list={['flex flex-1 flex-col items-center rounded-3xl px-6 py-8 text-center', tones[i]]}>
         <!-- 단계 그림 + 단계 이름 동그라미 -->

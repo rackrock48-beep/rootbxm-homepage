@@ -1,11 +1,13 @@
 ---
 // 칼럼 본문 한 편을 그린다. 첫 페이지 "원장님 고민" 섹션과 칼럼 개별 페이지(/insights/주소이름/)가 함께 쓴다.
-// 줄 규칙(src/insights.ts): "## " 소제목, "> " 크게 보이는 인용, "1. " 번호 목록, 나머지는 문단.
+// 줄 규칙(src/insights.ts): "## " 소제목, "> " 크게 보이는 인용, "-- " 인용 바로 아래 말한 사람, "1. " 번호 목록,
+// "% 수치|항목|설명|출처" 숫자 카드(통계), "!img public 안 경로|설명" 이미지, 나머지는 문단.
 interface Props {
   body: string[];
   heading?: 'h2' | 'h4'; // 소제목 태그. 개별 페이지는 h2, 첫 페이지 안에서는 h4
 }
 const { body, heading: H = 'h2' } = Astro.props;
+import { url } from '../site';
 ---
 
 <div class="space-y-7 t-mid leading-[1.95] text-foreground-muted">
@@ -14,6 +16,20 @@ const { body, heading: H = 'h2' } = Astro.props;
       <H class="pt-8 font-serif t-head leading-snug font-bold text-foreground">{p.slice(3)}</H>
     ) : p.startsWith('> ') ? (
       <blockquote class="border-l-2 border-primary py-1 pl-6 font-serif t-head leading-relaxed font-bold text-foreground">{p.slice(2)}</blockquote>
+    ) : p.startsWith('!img ') ? (
+      <figure class="py-2">
+        <figcaption class="mb-4 font-serif t-head leading-snug font-bold text-foreground">{p.split('|')[1]}</figcaption>
+        <img src={url(p.slice(5).split('|')[0])} alt={p.split('|')[1]} loading="lazy" class="w-full rounded-2xl border border-border-accent" />
+      </figure>
+    ) : p.startsWith('-- ') ? (
+      <p class="-mt-4 pl-6 t-body text-foreground-subtle">— {p.slice(3)}</p>
+    ) : p.startsWith('% ') ? (
+      <div class="grid gap-x-6 gap-y-1 rounded-2xl border border-border-accent px-5 py-4 md:grid-cols-[11rem_1fr]">
+        <p class="font-serif t-head font-bold text-primary-bright tabular-nums md:row-span-3">{p.slice(2).split('|')[0]}</p>
+        <p class="t-mid font-bold text-foreground">{p.split('|')[1]}</p>
+        <p class="t-body leading-relaxed">{p.split('|')[2]}</p>
+        {p.split('|')[3] && <p class="t-body text-[1.2rem] leading-snug text-foreground-subtle">출처: {p.split('|')[3]}</p>}
+      </div>
     ) : /^\d+\. /.test(p) ? (
       <p class="grid grid-cols-[2.8rem_1fr] text-foreground"><span class="font-serif font-bold text-primary-bright">{p.match(/^\d+/)![0]}</span><span>{p.replace(/^\d+\. /, '')}</span></p>
     ) : (

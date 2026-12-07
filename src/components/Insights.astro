@@ -9,7 +9,9 @@ import { url } from '../site';
 const dot = (d: string) => d.replaceAll('-', '.');
 // 칼럼: 위에는 핵심글(insights.ts에서 featured: true, 제목·요약·전문 펼치기), 아래에는 모든 글의 제목 목록(최신 글이 맨 위, 최근 10편, 핵심글도 포함)
 const featured = columns.filter((c) => c.featured);
-const titles = [...columns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+const titles = [...columns].sort((a, b) => b.date.localeCompare(a.date));
+// 전체 칼럼 목록은 10개씩 한 페이지. 페이지 번호를 누르면 자바스크립트 없이(라디오 버튼 + CSS, global.css의 col-pages) 바뀐다
+const pages = Array.from({ length: Math.ceil(titles.length / 10) }, (_, k) => titles.slice(k * 10, k * 10 + 10));
 ---
 
 <div class="mx-auto max-w-[96rem]">
@@ -59,20 +61,31 @@ const titles = [...columns].sort((a, b) => b.date.localeCompare(a.date)).slice(0
       )
     }
 
-    <!-- 전체 칼럼 제목 목록: 최신 글이 맨 위. 누르면 그 글의 개별 페이지로 간다 -->
+    <!-- 전체 칼럼 제목 목록: 최신 글이 맨 위, 10개씩 페이지로 나뉜다. 누르면 그 글의 개별 페이지로 간다 -->
     {titles.length > 0 && (
-      <div class="mt-12 md:mt-16">
+      <div class="col-pages mt-12 md:mt-16">
         <h4 class="t-body font-semibold tracking-[0.2em] text-foreground-muted">전체 칼럼</h4>
-        <ul class="mt-4 border-t border-border-accent">
-          {titles.map((c, i) => (
-            <li class="border-b border-border-accent">
-              <a href={url(`/insights/${c.slug}/`)} class="group flex items-baseline justify-between gap-6 py-3">
-                <span class="t-body leading-snug text-foreground-muted transition-colors group-hover:text-primary-bright">{i === 0 && <span class="mr-2 inline-flex translate-y-[-0.1rem] items-center gap-1 rounded-full bg-primary-surface px-2.5 py-0.5 align-middle text-[1.2rem] font-bold text-primary-bright"><svg aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8H21l-5.5 4 2.1 6.7L12 15.4l-5.6 4.1 2.1-6.7L3 8.8h6.8z"/></svg>최신글</span>}{c.title} <span aria-hidden="true" class="ml-1 text-foreground-subtle transition-transform group-hover:text-primary-bright">→</span></span>
-                <time datetime={c.date} class="shrink-0 t-body tabular-nums text-foreground-subtle">{dot(c.date)}</time>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {pages.map((list, k) => (
+          <ul data-page={k + 1} class="mt-4 border-t border-border-accent">
+            {list.map((c, j) => (
+              <li class="border-b border-border-accent">
+                <a href={url(`/insights/${c.slug}/`)} class="group flex items-baseline justify-between gap-6 py-3">
+                  <span class="t-body leading-snug text-foreground-muted transition-colors group-hover:text-primary-bright">{k === 0 && j === 0 && <span class="mr-2 inline-flex translate-y-[-0.1rem] items-center gap-1 rounded-full bg-primary-surface px-2.5 py-0.5 align-middle text-[1.2rem] font-bold text-primary-bright"><svg aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8H21l-5.5 4 2.1 6.7L12 15.4l-5.6 4.1 2.1-6.7L3 8.8h6.8z"/></svg>최신글</span>}{c.title} <span aria-hidden="true" class="ml-1 text-foreground-subtle transition-transform group-hover:text-primary-bright">→</span></span>
+                  <time datetime={c.date} class="shrink-0 t-body tabular-nums text-foreground-subtle">{dot(c.date)}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+        {pages.length > 1 && (
+          <nav aria-label="전체 칼럼 페이지" class="mt-6 flex flex-wrap justify-center gap-2">
+            {pages.map((_, k) => (
+              <label class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border-accent t-body font-semibold text-foreground-muted transition-colors hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground">
+                <input type="radio" name="col-page" value={k + 1} checked={k === 0} class="sr-only" />{k + 1}
+              </label>
+            ))}
+          </nav>
+        )}
       </div>
     )}
   </section>

@@ -583,3 +583,46 @@
     scroll-snap-align: start;
   }
 }
+
+/* 전체 칼럼 목록 페이지 나누기(Insights.astro). 고른 페이지 번호(라디오)에 맞는 목록만 보인다. 20페이지까지 */
+.col-pages [data-page]:not([data-page="1"]) { display: none; }
+.col-pages:has(input[value="1"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="1"]:checked) [data-page="1"] { display: block; }
+.col-pages:has(input[value="2"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="2"]:checked) [data-page="2"] { display: block; }
+.col-pages:has(input[value="3"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="3"]:checked) [data-page="3"] { display: block; }
+.col-pages:has(input[value="4"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="4"]:checked) [data-page="4"] { display: block; }
+.col-pages:has(input[value="5"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="5"]:checked) [data-page="5"] { display: block; }
+.col-pages:has(input[value="6"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="6"]:checked) [data-page="6"] { display: block; }
+.col-pages:has(input[value="7"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="7"]:checked) [data-page="7"] { display: block; }
+.col-pages:has(input[value="8"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="8"]:checked) [data-page="8"] { display: block; }
+.col-pages:has(input[value="9"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="9"]:checked) [data-page="9"] { display: block; }
+.col-pages:has(input[value="10"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="10"]:checked) [data-page="10"] { display: block; }
+.col-pages:has(input[value="11"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="11"]:checked) [data-page="11"] { display: block; }
+.col-pages:has(input[value="12"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="12"]:checked) [data-page="12"] { display: block; }
+.col-pages:has(input[value="13"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="13"]:checked) [data-page="13"] { display: block; }
+.col-pages:has(input[value="14"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="14"]:checked) [data-page="14"] { display: block; }
+.col-pages:has(input[value="15"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="15"]:checked) [data-page="15"] { display: block; }
+.col-pages:has(input[value="16"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="16"]:checked) [data-page="16"] { display: block; }
+.col-pages:has(input[value="17"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="17"]:checked) [data-page="17"] { display: block; }
+.col-pages:has(input[value="18"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="18"]:checked) [data-page="18"] { display: block; }
+.col-pages:has(input[value="19"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="19"]:checked) [data-page="19"] { display: block; }
+.col-pages:has(input[value="20"]:checked) [data-page] { display: none; }
+.col-pages:has(input[value="20"]:checked) [data-page="20"] { display: block; }

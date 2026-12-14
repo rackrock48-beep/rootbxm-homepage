@@ -11,6 +11,7 @@ const aiBots = [
   'Bingbot', // Microsoft Bing·Copilot
   'Yeti', // 네이버
   'Daumoa', // 다음
+  'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User', // 기타 AI 검색·답변
 ];
 
 export const GET: APIRoute = ({ site }) =>
@@ -21,5 +22,6 @@ export const GET: APIRoute = ({ site }) =>
       `# 칼럼 RSS: ${new URL(url('/rss.xml'), site).href}
 ` +
       `# AI용 사이트 요약: ${new URL(url('/llms.txt'), site).href}\n` +
+      `# AI용 전체 글: ${new URL(url('/llms-full.txt'), site).href}\n` +
       (SITE.verification.daum ? `\n${SITE.verification.daum}\n` : ''),
   );

@@ -57,6 +57,7 @@ export function baseSchema(site: URL) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
+      '@id': abs('/#website', site),
       name: SITE.name,
       url: abs('/', site),
       inLanguage: 'ko-KR',
@@ -99,6 +100,9 @@ export function columnSchema(c: Column, site: URL) {
     mainEntityOfPage: pageUrl,
     articleSection: '원장님 고민',
     about: ['병원 마케팅', '병원 브랜딩'],
+    keywords: topics.slice(0, 6).join(', '),
+    isAccessibleForFree: true,
+    isPartOf: { '@id': abs('/#website', site) },
     author: { '@type': 'Person', '@id': personId(author, site), name: author, jobTitle: '대표', worksFor: { '@id': abs('/#organization', site) } },
     publisher: { '@id': abs('/#organization', site) },
     image: abs(SITE.ogImage, site),

@@ -1,26 +1,25 @@
 ---
-// 원장님 성향 테스트(병원 브랜딩 타입 진단, 17문항) 페이지(/diagnosis).
+// 원장님 성향 테스트(병원 브랜딩 타입 진단, 12문항 · 8타입) 페이지(/diagnosis).
 // 문항·타입 글은 src/diagnosis.ts에서 고친다.
 // 이 페이지만 예외로 짧은 자바스크립트(아래 <script>)를 쓴다. 답을 더해 타입을 고르는 계산이라 CSS만으로는 할 수 없다. 외부 라이브러리는 쓰지 않는다.
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import Button from '../components/Button.astro';
 import { url, SITE } from '../site';
-import { axes, subjects, questions, order, types } from '../diagnosis';
+import { subjects, questions, types } from '../diagnosis';
 import { breadcrumb } from '../seo';
 
-const ordered = order.map((no) => questions.find((q) => q.no === no)!);
 const schema = [breadcrumb(Astro.site!, [{ name: '원장님 성향 테스트', path: '/diagnosis/' }])];
 
 // 계산에 필요한 값만 브라우저로 넘긴다
 const data = {
-  axes: axes.map(({ key, left, right, core }) => ({ key, left: left.side, right: right.side, core })),
   questions: questions.map(({ no }) => no),
   names: Object.fromEntries(types.map((t) => [t.code, t.name])),
+  quotes: Object.fromEntries(types.map((t) => [t.code, t.quote])),
 };
 ---
 
-<Layout title="원장님 성향 테스트 · 병원 브랜딩 타입" description="17개 질문으로 원장님이 만들고 싶은 병원의 브랜딩 타입을 알아보세요. 원장님 성향에 따라 병원 브랜딩의 얼굴, 말투, 무대가 달라집니다." schema={schema}>
+<Layout title="원장님 성향 테스트 · 병원 브랜딩 타입" description="12개 질문으로 원장님이 만들고 싶은 병원의 브랜딩 타입을 알아보세요. 원장님 성향에 따라 병원 브랜딩의 얼굴, 말투, 무대가 달라집니다." schema={schema}>
   <Section narrow>
     <a href={url('/')} class="inline-flex min-h-11 items-center gap-2 t-mid font-semibold text-foreground-muted hover:text-primary">
       <span aria-hidden="true">←</span> 홈으로 돌아가기
@@ -56,7 +55,7 @@ const data = {
         </div>
       </fieldset>
 
-      {ordered.map((q, i) => (
+      {questions.map((q, i) => (
         <fieldset data-q={q.no} class="scroll-mt-28 border-t border-border-accent py-8 [&.diag-missing_legend]:text-warning">
           <legend class="float-left mb-5 w-full t-head font-bold leading-snug">
             <span class="mr-2 text-primary-bright tabular-nums">{i + 1}</span>{q.text}
@@ -64,7 +63,7 @@ const data = {
           <div class="clear-both grid gap-2">
             {q.options.map((o) => (
               <label class="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-border-accent bg-surface-accent px-4 py-3 t-mid leading-relaxed transition-colors hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary-surface">
-                <input type="radio" name={`q${q.no}`} value={o.score} class="mt-1.5 shrink-0 accent-primary" />
+                <input type="radio" name={`q${q.no}`} value={o.type} class="mt-1.5 shrink-0 accent-primary" />
                 <span>{o.text}</span>
               </label>
             ))}
@@ -73,7 +72,7 @@ const data = {
       ))}
 
       <div class="border-t border-border-accent pt-8 text-center">
-        <p id="diag-progress" class="t-mid font-semibold text-foreground-muted" aria-live="polite">18개 중 0개 답했어요</p>
+        <p id="diag-progress" class="t-mid font-semibold text-foreground-muted" aria-live="polite">{questions.length + 1}개 중 0개 답했어요</p>
         <p id="diag-error" class="mt-2 t-mid font-semibold text-warning" hidden>아직 답하지 않은 질문이 있어요. 표시된 질문부터 골라 주세요.</p>
         <Button type="submit" variant="primary" size="lg" class="mt-5">결과 보기</Button>
       </div>
@@ -95,19 +94,17 @@ const data = {
           </div>
         ))}
 
-        <!-- 원장님의 네 가지 기준: 성향 바로 아래, 강점 위 -->
-        <h3 id="diag-result-title" class="mt-10 t-mid font-bold">원장님의 네 가지 기준</h3>
-        <ul class="mt-4 space-y-6">
-          {axes.map((a) => (
-            <li data-axis={a.key}>
-              <p class="t-body text-foreground-muted">{a.question} <span data-balance class="ml-1 font-semibold text-primary-bright" hidden>(균형)</span></p>
-              <div class="mt-2 grid grid-cols-[minmax(7.2rem,auto)_1fr_minmax(7.2rem,auto)] items-center gap-3 t-body font-semibold">
-                <span><span data-left-pct class="tabular-nums">0</span>% {a.left.label}</span>
-                <span class="h-3 overflow-hidden rounded-full bg-border-accent" aria-hidden="true">
-                  <span data-fill class="block h-full rounded-full bg-primary" style="width: 50%"></span>
-                </span>
-                <span class="text-right">{a.right.label} <span data-right-pct class="tabular-nums">0</span>%</span>
-              </div>
+        <!-- 두 번째로 강한 성향 -->
+        <p class="mt-8 rounded-xl border border-border-accent px-5 py-4 t-mid leading-relaxed">이런 면도 있어요 · <strong id="diag-second" class="text-primary-bright"></strong> <span id="diag-second-quote" class="text-foreground-muted"></span></p>
+
+        <!-- 성향 분포: 많이 고른 타입 3개의 비율 -->
+        <h3 id="diag-result-title" class="mt-10 t-mid font-bold">원장님의 성향 분포</h3>
+        <ul id="diag-bars" class="mt-4 space-y-4">
+          {[0, 1, 2].map(() => (
+            <li class="grid grid-cols-[minmax(12rem,auto)_1fr_4rem] items-center gap-3 t-body font-semibold">
+              <span data-name></span>
+              <span class="h-3 overflow-hidden rounded-full bg-border-accent" aria-hidden="true"><span data-fill class="block h-full rounded-full bg-primary" style="width: 0%"></span></span>
+              <span class="text-right tabular-nums"><span data-pct>0</span>%</span>
             </li>
           ))}
         </ul>
@@ -148,7 +145,7 @@ const data = {
         </p>
 
         <p class="mt-8 t-body leading-relaxed text-foreground-muted">
-          어느 쪽이 더 좋은 것은 아닙니다. 방향이 다를 뿐이고, 방향이 다르면 브랜딩이 달라집니다.
+          어느 타입이 더 좋은 것은 아닙니다. 방향이 다를 뿐이고, 방향이 다르면 브랜딩이 달라집니다.
         </p>
 
         <!-- 브랜딩 제안 받기: 결과 설명의 맨 마지막. 본문과 구분되는 명조체 안내 -->
@@ -165,11 +162,10 @@ const data = {
 </Layout>
 
 <script>
-  type Axis = { key: string; left: string; right: string; core: number };
   const data = JSON.parse(document.getElementById('diag-data')!.textContent!) as {
-    axes: Axis[];
     questions: number[];
     names: Record<string, string>;
+    quotes: Record<string, string>;
   };
   const form = document.getElementById('diag') as HTMLFormElement;
   const result = document.getElementById('diag-result')!;
@@ -204,37 +200,32 @@ const data = {
     }
     error.hidden = true;
 
-    // 점수 더하기: 'D2' → D 쪽 2점
-    const score: Record<string, number> = {};
-    data.questions.forEach((n) => {
+    // 보기마다 연결된 타입을 하나씩 센다. 가장 많이 고른 타입이 결과, 두 번째가 "이런 면도 있어요". 같으면 먼저 나온 순서(마지막 문항에 가까운 답 우선)
+    const count: Record<string, number> = {};
+    const last: Record<string, number> = {};
+    data.questions.forEach((n, i) => {
       const v = picked(`q${n}`)!.value;
-      score[v[0]] = (score[v[0]] ?? 0) + Number(v.slice(1));
+      count[v] = (count[v] ?? 0) + 1;
+      last[v] = i;
     });
-
-    // 기준마다 더 높은 쪽. 같으면 그 기준의 핵심 문항에서 고른 쪽
-    const letters: Record<string, string> = {};
-    const leftPct: Record<string, number> = {};
-    data.axes.forEach((a) => {
-      const l = score[a.left] ?? 0;
-      const r = score[a.right] ?? 0;
-      leftPct[a.key] = Math.round((l / (l + r)) * 100);
-      letters[a.key] = l > r ? a.left : r > l ? a.right : picked(`q${a.core}`)!.value[0];
-    });
-    const flip = (a: Axis) => (letters[a.key] === a.left ? a.right : a.left);
-    const codeWith = (over?: Axis) =>
-      data.axes.map((a) => (a === over ? flip(a) : letters[a.key])).join('');
-    // 타입 코드: 원장/팀 · 설명/실력 · 동네/전문 글자를 이어 붙인 것(예: DCL)
-    const code = codeWith();
+    const ranked = Object.keys(count).sort((a, b) => count[b] - count[a] || last[b] - last[a]);
+    const code = ranked[0];
+    const second = ranked[1];
 
     result.querySelectorAll<HTMLElement>('[data-type]').forEach((el) => (el.hidden = el.dataset.type !== code));
+    document.getElementById('diag-second')!.textContent = second ? data.names[second] : '';
+    document.getElementById('diag-second-quote')!.textContent = second ? `“${data.quotes[second]}”` : '';
+    document.getElementById('diag-second')!.parentElement!.hidden = !second;
 
-    data.axes.forEach((a) => {
-      const row = result.querySelector<HTMLElement>(`[data-axis="${a.key}"]`)!;
-      const p = leftPct[a.key];
-      row.querySelector<HTMLElement>('[data-fill]')!.style.width = `${p}%`;
-      row.querySelector('[data-left-pct]')!.textContent = String(p);
-      row.querySelector('[data-right-pct]')!.textContent = String(100 - p);
-      row.querySelector<HTMLElement>('[data-balance]')!.hidden = p < 40 || p > 60;
+    const total = data.questions.length;
+    result.querySelectorAll<HTMLElement>('#diag-bars li').forEach((li, i) => {
+      const t = ranked[i];
+      li.hidden = !t;
+      if (!t) return;
+      const p = Math.round((count[t] / total) * 100);
+      li.querySelector('[data-name]')!.textContent = data.names[t];
+      li.querySelector<HTMLElement>('[data-fill]')!.style.width = `${p}%`;
+      li.querySelector('[data-pct]')!.textContent = String(p);
     });
 
     document.getElementById('diag-beauty')!.hidden = picked('subject')!.dataset.beauty !== 'true';

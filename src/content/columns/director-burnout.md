@@ -5,6 +5,8 @@ summary: "해마다 1,000곳 넘는 동네 의원이 문을 닫는 동안, 남�
 date: 2026-12-11
 author: "노규락 대표"
 featured: false
+description: "숫자로 본 개원가의 현실과 원장님 번아웃 이야기. 진료시간을 늘리지 않고 이유로 선택받는 병원이 되는 방법을 정리했습니다."
+keywords: "원장님 번아웃, 병원 경영, 개원의, 병원 브랜딩"
 ---
 !img /insights/night-clinic-banners.webp|네이버에서 '야간진료'를 검색하면 나오는 병원 홍보 이미지들
 

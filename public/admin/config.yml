@@ -39,6 +39,10 @@ collections:
         hint: '처음 한 번만 정하면 돼요. 글 주소가 rootbxm.co.kr/insights/주소이름/ 이 됩니다.'
       - { name: summary, label: 요약 (제목 아래·검색 결과에 나오는 두세 줄), widget: text }
       - { name: date, label: 날짜, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: updated, label: '고친 날짜 (내용을 크게 고쳤을 때만)', widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, required: false }
+      - { name: seoTitle, label: '검색용 제목 (비우면 제목 그대로)', widget: string, required: false }
+      - { name: description, label: '검색용 설명 80자 안팎 (비우면 요약에서 자동)', widget: string, required: false }
+      - { name: keywords, label: '주제 (쉼표로 구분, 예: 병원 브랜딩, 환자 경험)', widget: string, required: false }
       - { name: author, label: 글쓴이, widget: string, default: 노규락 대표 }
       - { name: featured, label: 핵심글 (위쪽에 요약과 함께 고정), widget: boolean, default: false }
       - name: body

@@ -1,0 +1,22 @@
+---
+// 자주 묻는 질문. 누르면 답이 펼쳐진다(자바스크립트 없이 <details>). 글은 src/faq.ts에서 바꾼다.
+interface Props {
+  items: { q: string; a: string }[];
+  heading?: 'h2' | 'h3';
+}
+const { items, heading: H = 'h3' } = Astro.props;
+---
+
+<div class="mx-auto max-w-[80rem] border-t border-border-accent">
+  {
+    items.map(({ q, a }, i) => (
+      <details class="group/faq border-b border-border-accent" open={i === 0}>
+        <summary class="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-5">
+          <H class="t-mid leading-snug font-bold transition-colors group-open/faq:text-primary-bright">{q}</H>
+          <span aria-hidden="true" class="shrink-0 t-head text-foreground-muted transition-transform group-open/faq:rotate-45">+</span>
+        </summary>
+        <p class="pb-7 t-mid leading-relaxed text-foreground-muted">{a}</p>
+      </details>
+    ))
+  }
+</div>

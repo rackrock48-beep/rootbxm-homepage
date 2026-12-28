@@ -8,6 +8,10 @@ export type Column = {
   summary: string; // 목록과 검색 결과에 나오는 두 줄 요약
   date: string; // 2026-11-24 형식
   author: string;
+  updated?: string; // 크게 고친 날짜(없으면 date와 같다)
+  seoTitle?: string; // 검색 결과에만 쓰는 제목(없으면 title)
+  description: string; // 검색 결과에만 쓰는 80자 안팎 설명(없으면 summary 앞부분)
+  keywords: string[]; // 글의 주제. 검색·AI용 정보와 '함께 읽을 글' 고르기에 쓴다
   body: string[];
   featured?: boolean; // true면 '핵심글'로 제목·요약과 함께 위에 고정된다(모든 글은 아래 제목 목록에도 나온다)
 };
@@ -49,12 +53,30 @@ const toLines = (body: string) =>
     .map((l) => l.replace(/^!\[([^\]]*)\]\(([^)\s]+)[^)]*\)$/, (_, alt, src) => `!img ${src}|${alt}`))
     .map((l) => l.replace(/^\\(?=[#>%-]|\d+\.)/, ''));
 
+// 본문 한 줄에서 줄 규칙 기호를 떼고 글만 남긴다(검색·AI용 정보에 쓴다)
+export const plainLine = (p: string) =>
+  p.startsWith('!img ') ? (p.split('|')[1] ?? '') : p.startsWith('% ') ? p.slice(2).split('|').filter(Boolean).join(' / ') : p.replace(/^(## |> |-- )/, '');
+
+// 요약이 길면 문장 단위로 잘라 검색 결과용 설명으로 쓴다
+const shorten = (s: string) => {
+  let out = '';
+  for (const part of s.split(/(?<=[.?!])\s+/)) {
+    if (out && out.length + part.length > 100) break;
+    out = out ? `${out} ${part}` : part;
+  }
+  return out;
+};
+
 export const columns: Column[] = Object.entries(files).map(([path, text]) => {
   const { meta, body } = readFront(text);
   return {
     slug: path.split('/').pop()!.replace(/\.md$/, ''),
     title: String(meta.title ?? ''),
     summary: String(meta.summary ?? ''),
+    updated: meta.updated ? String(meta.updated).slice(0, 10) : undefined,
+    seoTitle: meta.seoTitle ? String(meta.seoTitle) : undefined,
+    description: String(meta.description || shorten(String(meta.summary ?? ''))),
+    keywords: String(meta.keywords || '병원 마케팅, 병원 브랜딩').split(',').map((k) => k.trim()).filter(Boolean),
     date: String(meta.date ?? '').slice(0, 10),
     author: String(meta.author ?? '노규락 대표'),
     featured: meta.featured === true,
@@ -70,6 +92,8 @@ const sampleColumns: Column[] = [
     slug: 'sample',
     title: '(예시) 가격 경쟁에서 벗어나는 병원의 공통점',
     summary: '스물한 분의 원장님 인터뷰에서 반복해서 나온 고민을 바탕으로, 가격이 아닌 진료의 가치로 선택받는 병원의 기준을 정리했습니다.',
+    description: '',
+    keywords: [],
     date: '2026-11-24',
     author: '노규락 대표',
     body: ['예시 문단입니다. 실제 칼럼 원고가 들어갈 자리입니다.', '## 예시 소제목', '두 번째 예시 문단입니다.'],
@@ -78,6 +102,8 @@ const sampleColumns: Column[] = [
     slug: 'sample-2',
     title: '(예시) AI가 추천하는 병원은 무엇이 다른가',
     summary: 'AI 검색이 병원을 추천할 때 읽는 정보와, 지금 병원 홈페이지에서 먼저 점검할 것들을 정리했습니다.',
+    description: '',
+    keywords: [],
     date: '2026-11-10',
     author: '노규락 대표',
     body: ['예시 문단입니다.'],
@@ -93,6 +119,15 @@ const preview = import.meta.env.DEV && columns.length === 0 && videos.length ===
 const oldestFirst = <T extends { date: string }>(list: T[]) => [...list].sort((a, b) => a.date.localeCompare(b.date));
 export const shownColumns = oldestFirst(preview ? sampleColumns : columns);
 export const shownVideos = oldestFirst(preview ? sampleVideos : videos);
+
+// 함께 읽을 글: 주제가 많이 겹치는 글부터, 같으면 최신 글부터
+export const relatedColumns = (c: Column, n = 3) => {
+  const score = (o: Column) => o.keywords.filter((k) => c.keywords.includes(k)).length;
+  return shownColumns
+    .filter((o) => o.slug !== c.slug)
+    .sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date))
+    .slice(0, n);
+};
 
 // 화면에 날짜 대신 보이는 칼럼 번호. 오래된 글부터 '생각 1, 2, 3…'(날짜는 검색·RSS용으로만 남는다)
 const numbered = [...columns].sort((a, b) => a.date.localeCompare(b.date)).map((c) => c.slug);

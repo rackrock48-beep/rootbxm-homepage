@@ -8,11 +8,27 @@ interface Props {
 }
 const { body, heading: H = 'h2' } = Astro.props;
 import { url } from '../site';
+
+// 이어지는 번호 줄은 진짜 번호 목록(<ol>) 하나로 묶는다(검색·AI가 순서 있는 목록으로 읽도록)
+const isItem = (p: string) => /^\d+\. /.test(p);
+const blocks: (string | string[])[] = [];
+for (const p of body) {
+  const last = blocks.at(-1);
+  if (!isItem(p)) blocks.push(p);
+  else if (Array.isArray(last)) last.push(p);
+  else blocks.push([p]);
+}
 ---
 
 <div class="space-y-7 t-mid leading-[1.95] text-foreground-muted">
-  {body.map((p) =>
-    p.startsWith('## ') ? (
+  {blocks.map((p) =>
+    Array.isArray(p) ? (
+      <ol class="space-y-7" start={parseInt(p[0])}>
+        {p.map((item) => (
+          <li class="grid grid-cols-[2.8rem_1fr] text-foreground"><span aria-hidden="true" class="font-serif font-bold text-primary-bright">{item.match(/^\d+/)![0]}</span><span>{item.replace(/^\d+\. /, '')}</span></li>
+        ))}
+      </ol>
+    ) : p.startsWith('## ') ? (
       <H class="pt-8 font-serif t-head leading-snug font-bold text-foreground">{p.slice(3)}</H>
     ) : p.startsWith('> ') ? (
       <blockquote class="border-l-2 border-primary py-1 pl-6 font-serif t-head leading-relaxed font-bold text-foreground">{p.slice(2)}</blockquote>
@@ -30,8 +46,6 @@ import { url } from '../site';
         <p class="t-body leading-relaxed">{p.split('|')[2]}</p>
         {p.split('|')[3] && <p class="t-body text-[1.2rem] leading-snug text-foreground-subtle">출처: {p.split('|')[3]}</p>}
       </div>
-    ) : /^\d+\. /.test(p) ? (
-      <p class="grid grid-cols-[2.8rem_1fr] text-foreground"><span class="font-serif font-bold text-primary-bright">{p.match(/^\d+/)![0]}</span><span>{p.replace(/^\d+\. /, '')}</span></p>
     ) : (
       <p>{p}</p>
     ),

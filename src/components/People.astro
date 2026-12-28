@@ -30,7 +30,7 @@ const { items } = Astro.props;
         <div class:list={['mx-auto aspect-[4/5] w-4/5 overflow-hidden rounded-3xl bg-surface-accent md:w-full', i % 2 === 1 && 'md:order-2']}>
           <Image
             src={image ?? placeholder}
-            alt={`${name} ${role} 사진`}
+            alt={`루트 ${name} ${role}, ${tag}`}
             quality={95}
             class="portrait-drift size-full object-cover grayscale brightness-[.82] contrast-[1.15]"
             style={i % 2 === 1 ? 'animation-delay: -6s' : undefined}

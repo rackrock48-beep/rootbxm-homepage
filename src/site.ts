@@ -2,7 +2,9 @@
 // 각 섹션에 들어가는 글은 src/content.ts에 있다.
 export const SITE = {
   name: 'ROOT Branding × Marketing',
-  description: '병원 전문 브랜딩·마케팅 회사 루트(ROOT BxM). 치과·피부과·성형외과 등 병원의 전문성(TRUST)과 프리미엄(PREMIUM)을 브랜딩하고, 네이버 검색·AI 추천(GEO)·오프라인 광고·의료법 검수까지 함께합니다.',
+  titleSuffix: '루트 ROOT BxM', // 검색 결과 제목 뒤에 붙는 짧은 이름(한글로 검색해도 알아보게)
+  alternateNames: ['루트', 'ROOT', '루트BXM', 'ROOTBXM', 'ROOT BxM', '루트 브랜딩 마케팅'], // 검색·AI가 같은 회사로 알아볼 다른 이름
+  description: '병원 전문 브랜딩·마케팅 회사 루트(ROOT BxM). 치과·피부과·성형외과 브랜딩부터 네이버 검색, AI 추천(GEO), 오프라인 광고, 의료법 검수까지 함께합니다.',
   locale: 'ko_KR',
   ogImage: '/og.jpg', // 1200x630 공유 이미지(카톡·SNS 링크 미리보기). public/og.jpg
   // 검색엔진 소유 확인 코드. 각 콘솔의 "HTML 태그" 방식에서 content="..." 값만 넣는다.
@@ -30,6 +32,8 @@ export const SITE = {
     email: 'brius525@naver.com',
     address: '', // 비워 두면 바닥글에서 주소 줄이 빠진다.
     hours: '평일 10:00 – 18:00 (주말·공휴일 휴무)',
+    open: '10:00', // 검색·AI용 운영시간(평일). 위 hours를 바꾸면 같이 바꾼다
+    close: '18:00',
   },
   // 바닥글 표기 사항
   legal: {

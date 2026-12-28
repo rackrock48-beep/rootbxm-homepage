@@ -6,19 +6,20 @@ import Section from '../../components/Section.astro';
 import Button from '../../components/Button.astro';
 import ColumnBody from '../../components/ColumnBody.astro';
 import { url, SITE } from '../../site';
-import { shownColumns as columns } from '../../insights';
-import { breadcrumb, columnSchema } from '../../seo';
+import { shownColumns as columns, relatedColumns } from '../../insights';
+import { authorOf, breadcrumb, columnSchema } from '../../seo';
 
 export function getStaticPaths() {
   return columns.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 
 const { c } = Astro.props;
-const others = columns.filter((o) => o.slug !== c.slug).slice(0, 3);
+const others = relatedColumns(c); // 주제가 비슷한 글 3편
+const writer = authorOf(c);
 const site = Astro.site!;
 const schema = [
   breadcrumb(site, [
-    { name: '원장님 고민', path: '/#insights' },
+    { name: '병원 브랜딩 칼럼', path: '/insights/' },
     { name: c.title, path: `/insights/${c.slug}/` },
   ]),
   columnSchema(c, site),
@@ -26,10 +27,10 @@ const schema = [
 const dot = (d: string) => d.replaceAll('-', '.');
 ---
 
-<Layout title={c.title} description={c.summary} schema={schema} article={{ published: c.date, author: c.author }}>
+<Layout title={c.title} seoTitle={c.seoTitle} description={c.description} schema={schema} article={{ published: c.date, modified: c.updated, author: c.author, section: '원장님 고민', tags: c.keywords }}>
   <Section narrow>
-    <a href={url('/#insights')} class="inline-flex min-h-11 items-center gap-2 t-body font-semibold text-foreground-muted hover:text-primary">
-      <span aria-hidden="true">←</span> 원장님 고민
+    <a href={url('/insights/')} class="inline-flex min-h-11 items-center gap-2 t-body font-semibold text-foreground-muted hover:text-primary">
+      <span aria-hidden="true">←</span> 전체 칼럼
     </a>
 
     <article class="mx-auto mt-10 max-w-[68rem]">
@@ -38,6 +39,7 @@ const dot = (d: string) => d.replaceAll('-', '.');
         <h1 class="mt-6 font-serif t-headline leading-snug font-bold">{c.title}</h1>
         <p class="mt-6 t-body text-foreground-subtle">
           <time datetime={c.date} class="tabular-nums">{dot(c.date)}</time><span aria-hidden="true" class="mx-3">·</span><span>{c.author}</span>
+          {c.updated && c.updated !== c.date && <span class="block"><time datetime={c.updated} class="tabular-nums">{dot(c.updated)}</time> 고침</span>}
         </p>
       </header>
 
@@ -49,7 +51,14 @@ const dot = (d: string) => d.replaceAll('-', '.');
 
       <div class="mt-12"><ColumnBody body={c.body} /></div>
 
-      <footer class="mt-16 rounded-2xl border border-border-accent px-6 py-8 text-center md:px-10">
+      <!-- 글쓴이: 누가 쓴 글인지 사람과 검색·AI가 함께 알 수 있게. 소개는 content.ts의 people -->
+      {writer && (
+        <p class="mt-16 border-t border-border-accent pt-6 t-body text-foreground-muted">
+          글쓴이 <a href={url('/#company')} class="font-bold text-foreground underline underline-offset-4 hover:text-primary-bright">{c.author}</a> · {writer.tag}
+        </p>
+      )}
+
+      <footer class="mt-10 rounded-2xl border border-border-accent px-6 py-8 text-center md:px-10">
         <p class="font-serif t-mid font-bold">우리 병원에 맞는 방향이 궁금하시다면</p>
         <p class="mt-2 t-body text-foreground-muted">대표가 직접 듣고, 브랜딩 제안서로 답해 드립니다.</p>
         <div class="mt-6"><Button href={SITE.contact.form} variant="primary">우리 병원 브랜딩 제안 받기</Button></div>
